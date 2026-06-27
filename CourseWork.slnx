@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Core/Core.csproj" Id="6b21824f-10f0-42e5-bfbf-7560d0c88146" />
+  <Project Path="ViewModels/ViewModels.csproj" Id="e099c6b1-4b97-41c0-9c72-d8e0651dff51" />
+  <Project Path="WpfApp/WpfApp.csproj" />
+</Solution>
