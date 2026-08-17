@@ -6,80 +6,92 @@ using ViewModels.Commands;
 
 namespace ViewModels
 {
-	public class MainViewModel : ViewModelBase
-	{
-		private readonly IArchiver _archiver;
-		private readonly FileSystemService _fileSystem;
-		public MainViewModel(IArchiver archiver, FileSystemService fileSystemService)
-		{
-			_archiver = archiver;
-			_fileSystem = fileSystemService;
+    public class MainViewModel : ViewModelBase
+    {
+        private readonly IArchiver _archiver;
 
-			OpenItemCommand = new RelayCommand(OnOpenItem);
+        private readonly FileSystemService _fileSystem;
 
-			_currentValidPath = "D:\\Education\\БГУИР";
-			Path = "D:\\Education\\БГУИР";
-		}
+        private string _currentPath;
 
-		private ObservableCollection<FileSystemInfo> _files;
-		public ObservableCollection<FileSystemInfo> Files
-		{
-			get => _files;
-			set => SetProperty(ref _files, value);
-		}
+        private string _currentValidPath;
 
-		private FileSystemInfo _selectedFile;
-		public FileSystemInfo SelectedFile
-		{
-			get => _selectedFile;
-			set => SetProperty(ref _selectedFile, value);
-		}
+        private FileSystemInfo? _selectedFile;
 
-		private string _path;
-		private string _currentValidPath;
-		public string Path
-		{
-			get => _path;
-			set
-			{
-				try
-				{
-					Files = new ObservableCollection<FileSystemInfo>(_fileSystem.GetCurrentDirectoryObjects(value));
-					SetProperty(ref _path, value);
-					_currentValidPath = value;
-				}
-				catch
-				{
-					Files = new ObservableCollection<FileSystemInfo>(_fileSystem.GetCurrentDirectoryObjects(_currentValidPath));
-					Path = _currentValidPath;
-				}
-			}
-		}
+        private ObservableCollection<FileSystemInfo> _files;
 
-		public ICommand OpenItemCommand { get; }
+        public MainViewModel(IArchiver archiver, FileSystemService fileSystemService)
+        {
+            _archiver = archiver;
+            _fileSystem = fileSystemService;
 
-		private void OnOpenItem()
-		{
-			if (SelectedFile == null)
-				return;
+            OpenItemCommand = new RelayCommand(OnOpenItemCommandExecute);
+            GoBackInPathCommand = new RelayCommand(OnGoBackInPathCommandExecute);
 
-			if (SelectedFile is DirectoryInfo directory)
-			{
-				Path = directory.FullName;
-			}
-		}
+            string docPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            _currentValidPath = docPath;
+            CurrentPath = docPath;
+        }
 
-		public ICommand GoBackInPathCommand { get; }
+        public ObservableCollection<FileSystemInfo> Files
+        {
+            get => _files;
+            set => SetProperty(ref _files, value);
+        }
 
-		private void OnGoBackInPath()
-		{
-			if (SelectedFile == null)
-				return;
+        public ICommand OpenItemCommand { get; }
 
-			if (SelectedFile is DirectoryInfo directory)
-			{
-				Path = directory.FullName;
-			}
-		}
-	}
+        public ICommand GoBackInPathCommand { get; }
+
+        public FileSystemInfo? SelectedFile
+        {
+            get => _selectedFile;
+            set => SetProperty(ref _selectedFile, value);
+        }
+
+        public string CurrentPath
+        {
+            get => _currentPath;
+            set
+            {
+                try
+                {
+                    Files = new ObservableCollection<FileSystemInfo>(_fileSystem.GetCurrentDirectoryObjects(value));
+                    SetProperty(ref _currentPath, value);
+                    _currentValidPath = value;
+                }
+                catch
+                {
+                    Files = new ObservableCollection<FileSystemInfo>(_fileSystem.GetCurrentDirectoryObjects(_currentValidPath));
+                    CurrentPath = _currentValidPath;
+                }
+            }
+        }
+
+        private void OnOpenItemCommandExecute()
+        {
+            if (SelectedFile == null)
+            {
+                return;
+            }
+
+            if (SelectedFile is DirectoryInfo directory)
+            {
+                CurrentPath = directory.FullName;
+            }
+        }
+
+        private void OnGoBackInPathCommandExecute()
+        {
+            if (Directory.GetParent(CurrentPath) is var parentDirectory &&
+                parentDirectory is not null &&
+                string.IsNullOrEmpty(parentDirectory.ToString()) == false)
+            {
+                if (Directory.Exists(parentDirectory.ToString()))
+                {
+                    CurrentPath = parentDirectory.ToString();
+                }
+            }
+        }
+    }
 }

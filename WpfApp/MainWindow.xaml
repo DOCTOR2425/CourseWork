@@ -3,11 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        
         xmlns:local="clr-namespace:WpfApp"
         xmlns:vm="clr-namespace:ViewModels;assembly=ViewModels"
         mc:Ignorable="d"
-        Title="{Binding Path}" 
+        Title="{Binding CurrentPath}" 
         Height="450" Width="800"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel, IsDesignTimeCreatable=False}">
     <DockPanel>
@@ -17,8 +16,8 @@
             <Button DockPanel.Dock="Left">Тестировать</Button>
         </DockPanel>
         <DockPanel DockPanel.Dock="Top">
-            <Button DockPanel.Dock="Left">Назад</Button>
-            <TextBox Text="{Binding Path}"></TextBox>
+            <Button DockPanel.Dock="Left" Command="{Binding GoBackInPathCommand}">Назад</Button>
+            <TextBox Text="{Binding CurrentPath}"/>
         </DockPanel>
         <DataGrid ItemsSource="{Binding Files}" 
                   SelectedItem="{Binding SelectedFile}"
@@ -40,8 +39,8 @@
                                     Binding="{Binding Extension}" 
                                     Width="60"/>
 
-                <DataGridTextColumn Header="Размер (байт)" 
-                                    Binding="{Binding Length, StringFormat={}{0:N0}}" 
+                <DataGridTextColumn Header="Размер (байт)"
+                                    Binding="{Binding Length, StringFormat={}{0:N0}, FallbackValue=''}"
                                     Width="1*">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">
